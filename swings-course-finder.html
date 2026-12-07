@@ -152,6 +152,20 @@
   details summary{cursor:pointer;color:var(--brand);font-weight:600;list-style:none}
   details summary::-webkit-details-marker{display:none}
   .lvl{font-weight:600;color:var(--ink)}
+
+  .filtbtn{display:none}
+  .embedded .eyebrow{display:none}
+  @media (max-width:600px){
+    .wrap{padding-top:12px}
+    h1{font-size:28px;margin-top:4px}
+    .homesel{padding:14px}
+    .homesel b{font-size:17px}
+    .homesel span{display:none}
+    .filtbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+    .filtbtn .fn{background:var(--brand);color:#fff;border-radius:999px;padding:1px 9px;font-size:13px;margin-left:6px}
+    #filters{display:none}
+    #filters.open{display:block}
+  }
 </style>
 </head>
 <body>
@@ -161,12 +175,13 @@
   <section id="browse">
   <h1>Choose your course</h1>
   <button class="homesel" id="goWizard"><b>🧭 Not sure what to play? Use our selector →</b><span>3 quick questions about time, group size and experience, and we'll suggest a course, a game or a practice session.</span></button>
-  <p class="lede" style="margin-top:16px">Or browse every course on our Trackman sims below. Tap <b>+</b> to shortlist.</p>
+  <p class="lede" style="margin-top:14px">Or browse every course on our Trackman sims. Tap <b>+</b> to shortlist.</p>
 
   <div class="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search course, town or country" autocomplete="off">
   </div>
+  <button class="filtbtn" id="filtBtn" aria-expanded="false"><span>Filters<span class="fn" id="filtN" hidden></span></span><span id="filtArrow">▾</span></button>
   <div id="filters"></div>
 
   <div class="bar">
@@ -564,6 +579,14 @@ $("resBody").addEventListener("click", e => {
 
 
 function refreshAdds(){ document.querySelectorAll(".add").forEach(x=>{ const on=shortlist.includes(x.dataset.key); x.setAttribute("aria-pressed",on); x.innerHTML=on?TICK:PLUS; }); }
+
+if (window.self !== window.top) document.documentElement.classList.add("embedded");
+$("filtBtn").addEventListener("click", () => {
+  const open = $("filters").classList.toggle("open");
+  $("filtBtn").setAttribute("aria-expanded", open); $("filtArrow").textContent = open ? "▴" : "▾";
+});
+function updateFiltN(){ const n = Object.values(S.sel).reduce((a,s)=>a+s.size,0); $("filtN").hidden = !n; $("filtN").textContent = n; }
+const _rl = renderList; renderList = function(){ _rl(); updateFiltN(); };
 renderFilters(); renderList(); renderShortlist();
 </script>
 </body>
