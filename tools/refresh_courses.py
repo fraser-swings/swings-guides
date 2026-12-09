@@ -5,7 +5,8 @@ Usage:
   python3 refresh_courses.py current.html new_rows.json removed_names.json out.html DATE_LABEL
 
 new_rows.json: rows for courses that are on Trackman's page but not in the finder, each
-  [name, difficulty, location, tag_indexes_dot_joined, par, yards, created_yyyy_mm_dd]
+  [name, difficulty, location, tag_indexes_dot_joined, par, yards, created_yyyy_mm_dd, image_file]
+  (image_file = the part of image.url after https://cdn.trackmangolf.com/course-resources/)
   using the same tag index order as TAGS below (as produced by the extraction snippet).
 removed_names.json: names in the finder that are no longer on Trackman's page.
 Prints a summary of what changed.
@@ -74,7 +75,8 @@ def norm_loc(name, loc):
 
 
 def norm_row(i, r):
-    name, diff, loc, tagstr, par, dist, created = r
+    name, diff, loc, tagstr, par, dist, created = r[:7]
+    image = r[7] if len(r) > 7 else None
     tags = [TAGS[int(t)] for t in str(tagstr).split(".") if t != ""]
     country, sub, disp = norm_loc(name, loc)
     name = re.sub(r"\s+", " ", name).strip()
@@ -82,7 +84,9 @@ def norm_row(i, r):
     fmt = "par3" if p3 else ("18" if par and par >= 60 else "short")
     t = [x for x in tags if x not in ("Featured","Licensed","test","DRNewest","Parkland")]
     if "BroadcastEvent" in tags or "TourVenue" in tags: t.append("RecentTour")
-    return {"id": i, "n": name, "d": diff, "c": country, "st": sub, "l": disp, "p": par, "y": dist, "f": fmt, "a": created, "t": t}
+    o = {"id": i, "n": name, "d": diff, "c": country, "st": sub, "l": disp, "p": par, "y": dist, "f": fmt, "a": created, "t": t}
+    if image: o["i"] = image
+    return o
 
 def main():
     cur, new_f, rem_f, out_f, date_label = sys.argv[1:6]
