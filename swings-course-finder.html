@@ -157,6 +157,9 @@
   .pk .row2{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
   .pk .lvl{font-size:12px;color:var(--muted)}
   .pk .add{width:34px;height:34px}
+  .from{font-family:"DM Sans",system-ui,sans-serif;font-size:12.5px;font-weight:600;color:var(--accent);white-space:nowrap}
+  .pk .from{color:#9a6b12}
+  .cotw .from{font-size:14px}
   .homesel{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-top:10px}
   .homesel b{display:block;font-size:20px}
   .homesel span{display:block;color:var(--muted);margin-top:3px}
@@ -621,7 +624,7 @@ const PICKS = [
   ["Taymouth Castle", "A £100m private castle course in the Highlands. You'll never get on the real one, so play it here."],
   ["Shelter Harbor", "A private Rhode Island gem most golfers never see. Wide, firm and a joy to play."],
   ["Lofoten Links", "Holes on the rocks above the Arctic sea in Norway. Pure bucket list."],
-  ["Cabot Highlands - Castle Stuart", "Big, bold links on the Moray Firth. Huge views and a proper test."],
+  ["Cabot Highlands - Castle Stuart", "Big, bold links on the Moray Firth. Huge views and a proper test.", "where Fraser is from"],
   ["Old Head Golf Links", "Cliff-top golf hundreds of feet above the Atlantic. Hold your nerve."],
   ["Augusta Municipal -The Patch", "Augusta's much-loved muni. Friendly, fun and great for any level."],
   ["Royal Dornoch", "The Highland classic. Crowned greens and pure links golf at its best."],
@@ -630,7 +633,7 @@ const COTW_START = Date.parse("2026-12-14T00:00:00-08:00");   // a Monday: week 
 const BIG = c => `https://wsrv.nl/?url=cdn.trackmangolf.com/course-resources/${c.i}&w=900&h=420&fit=cover&output=webp&q=72`;
 const MID = c => `https://wsrv.nl/?url=cdn.trackmangolf.com/course-resources/${c.i}&w=400&h=208&fit=cover&output=webp&q=70`;
 function renderFeatured(){
-  const picks = PICKS.map(([n,w]) => ({c: COURSES.find(x=>x.n===n), w})).filter(p=>p.c);
+  const picks = PICKS.map(([n,w,tag]) => ({c: COURSES.find(x=>x.n===n), w, tag})).filter(p=>p.c);
   if (!picks.length) { $("featured").innerHTML = ""; return; }
   const wk = Math.max(0, Math.floor((Date.now() - COTW_START) / (7*864e5)));
   const f = picks[wk % picks.length];
@@ -640,7 +643,7 @@ function renderFeatured(){
     <div class="cotw">${f.c.i?`<img src="${BIG(f.c)}" alt="" onerror="this.remove()">`:""}
       <div class="in"><div style="flex:1;min-width:0">
         <div class="k">⛳ Course of the Week</div>
-        <div class="t">${esc(f.c.n)}</div>
+        <div class="t">${esc(f.c.n)}${f.tag?` <span class="from">(${esc(f.tag)})</span>`:""}</div>
         <div class="l">${esc(f.c.l)} · ${LEVEL(f.c.d)} · ${holes(f.c)}</div>
         <div class="w">${esc(f.w)}</div>
       </div>${btn(f.c.key)}</div>
@@ -648,7 +651,7 @@ function renderFeatured(){
     <div class="picks-h"><h3>Fraser's Picks</h3><span>Swipe →</span></div>
     <div class="picks">${picks.filter(p=>p!==f).map(p=>`
       <div class="pk">${p.c.i?`<img loading="lazy" src="${MID(p.c)}" alt="" onerror="this.style.visibility='hidden'">`:""}
-        <div class="b"><div class="name">${esc(p.c.n.replace(/^Cabot Highlands - /,"").replace(/ -The Patch$/," – The Patch"))}</div>
+        <div class="b"><div class="name">${esc(p.c.n.replace(/^Cabot Highlands - /,"").replace(/ -The Patch$/," – The Patch"))}${p.tag?` <span class="from">(${esc(p.tag)})</span>`:""}</div>
         <div class="why">${esc(p.w)}</div>
         <div class="row2"><span class="lvl">${esc(p.c.l)} · ${LEVEL(p.c.d)}</span>${btn(p.c.key)}</div></div>
       </div>`).join("")}</div>`;
