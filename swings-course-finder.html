@@ -132,6 +132,31 @@
   .homesearch{margin-top:12px}
   .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px;margin:22px 0 4px}
   .or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ---- Course of the Week + Fraser's Picks ---- */
+  .cotw{position:relative;margin:16px 0 4px;border-radius:18px;overflow:hidden;background:#1f4d36;color:#fff;min-height:230px;display:flex;align-items:flex-end}
+  .cotw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cotw::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,20,13,.88) 10%,rgba(8,20,13,.35) 55%,rgba(8,20,13,.05))}
+  .cotw .in{position:relative;z-index:1;padding:18px;display:flex;gap:12px;align-items:flex-end;width:100%}
+  .cotw .k{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .cotw .t{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(24px,5.5vw,32px);line-height:1.05;margin:4px 0 2px}
+  .cotw .l{font-size:14px;opacity:.85}
+  .cotw .w{font-size:15px;margin-top:8px;max-width:560px}
+  .cotw .add{border-color:#fff;color:#fff;flex:none}
+  .cotw .add[aria-pressed="true"]{background:#fff;color:var(--brand)}
+  .picks-h{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
+  .picks-h h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:20px}
+  .picks-h span{font-size:13px;color:var(--muted)}
+  .picks{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+  .picks::-webkit-scrollbar{display:none}
+  .pk{flex:none;width:200px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .pk img{width:100%;height:104px;object-fit:cover;background:linear-gradient(135deg,#dfe8df,#cfdccf)}
+  .pk .b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+  .pk .name{font-size:15px}
+  .pk .why{font-size:13px;color:var(--muted);flex:1}
+  .pk .row2{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+  .pk .lvl{font-size:12px;color:var(--muted)}
+  .pk .add{width:34px;height:34px}
   .homesel{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-top:10px}
   .homesel b{display:block;font-size:20px}
   .homesel span{display:block;color:var(--muted);margin-top:3px}
@@ -179,6 +204,7 @@
   <section id="browse">
   <h1>Choose your course</h1>
   <button class="homesel" id="goWizard"><b>🧭 Not sure what to play? Use our selector →</b><span>3 quick questions about time, group size and experience, and we'll suggest a course, a game or a practice session.</span></button>
+  <div id="featured"></div>
   <p class="lede" style="margin-top:14px">Or browse every course on our Trackman sims. Tap <b>+</b> to shortlist.</p>
 
   <div class="search">
@@ -589,6 +615,46 @@ $("resBody").addEventListener("click", e => {
 
 function refreshAdds(){ document.querySelectorAll(".add").forEach(x=>{ const on=shortlist.includes(x.dataset.key); x.setAttribute("aria-pressed",on); x.innerHTML=on?TICK:PLUS; }); }
 
+
+/* ---------- Course of the Week + Fraser's Picks (edit the list and words here) ---------- */
+const PICKS = [
+  ["Taymouth Castle", "A £100m private castle course in the Highlands. You'll never get on the real one, so play it here."],
+  ["Shelter Harbor", "A private Rhode Island gem most golfers never see. Wide, firm and a joy to play."],
+  ["Lofoten Links", "Holes on the rocks above the Arctic sea in Norway. Pure bucket list."],
+  ["Cabot Highlands - Castle Stuart", "Big, bold links on the Moray Firth. Huge views and a proper test."],
+  ["Old Head Golf Links", "Cliff-top golf hundreds of feet above the Atlantic. Hold your nerve."],
+  ["Augusta Municipal -The Patch", "Augusta's much-loved muni. Friendly, fun and great for any level."],
+  ["Royal Dornoch", "The Highland classic. Crowned greens and pure links golf at its best."],
+];
+const COTW_START = Date.parse("2026-12-14T00:00:00-08:00");   // a Monday: week 1 = first pick
+const BIG = c => `https://wsrv.nl/?url=cdn.trackmangolf.com/course-resources/${c.i}&w=900&h=420&fit=cover&output=webp&q=72`;
+const MID = c => `https://wsrv.nl/?url=cdn.trackmangolf.com/course-resources/${c.i}&w=400&h=208&fit=cover&output=webp&q=70`;
+function renderFeatured(){
+  const picks = PICKS.map(([n,w]) => ({c: COURSES.find(x=>x.n===n), w})).filter(p=>p.c);
+  if (!picks.length) { $("featured").innerHTML = ""; return; }
+  const wk = Math.max(0, Math.floor((Date.now() - COTW_START) / (7*864e5)));
+  const f = picks[wk % picks.length];
+  const on = k => shortlist.includes(k);
+  const btn = (k, cls="") => `<button class="add ${cls}" data-key="${k}" aria-pressed="${on(k)}" aria-label="Add to shortlist">${on(k)?TICK:PLUS}</button>`;
+  $("featured").innerHTML = `
+    <div class="cotw">${f.c.i?`<img src="${BIG(f.c)}" alt="" onerror="this.remove()">`:""}
+      <div class="in"><div style="flex:1;min-width:0">
+        <div class="k">⛳ Course of the Week</div>
+        <div class="t">${esc(f.c.n)}</div>
+        <div class="l">${esc(f.c.l)} · ${LEVEL(f.c.d)} · ${holes(f.c)}</div>
+        <div class="w">${esc(f.w)}</div>
+      </div>${btn(f.c.key)}</div>
+    </div>
+    <div class="picks-h"><h3>Fraser's Picks</h3><span>Swipe →</span></div>
+    <div class="picks">${picks.filter(p=>p!==f).map(p=>`
+      <div class="pk">${p.c.i?`<img loading="lazy" src="${MID(p.c)}" alt="" onerror="this.style.visibility='hidden'">`:""}
+        <div class="b"><div class="name">${esc(p.c.n.replace(/^Cabot Highlands - /,"").replace(/ -The Patch$/," – The Patch"))}</div>
+        <div class="why">${esc(p.w)}</div>
+        <div class="row2"><span class="lvl">${esc(p.c.l)} · ${LEVEL(p.c.d)}</span>${btn(p.c.key)}</div></div>
+      </div>`).join("")}</div>`;
+}
+$("featured").addEventListener("click", e => { const a=e.target.closest(".add"); if (a) toggle(a.dataset.key); });
+renderFeatured();
 if (window.self !== window.top) document.documentElement.classList.add("embedded");
 $("filtBtn").addEventListener("click", () => {
   const open = $("filters").classList.toggle("open");
