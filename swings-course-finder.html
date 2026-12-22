@@ -300,7 +300,7 @@ const COUNTRY_OPTS = [...PINNED, ...Object.keys(cCount).filter(k=>!PINNED.includ
 const subOpts = country => Object.keys(tally(COURSES.filter(c=>c.c===country),"st")).sort().map(k=>[k,k,c=>c.st===k]);
 const VG3 = c => c.t.includes("VirtualGolf3");
 const GROUPS = [
-  {key:"gfx", title:"Graphics", hint:"New graphics play better too: cut-scenes, clearer aiming and more visual cues. Go for these unless there's a specific course you want.", opts:[["vg3","✨ New graphics",VG3],["classic","Classic graphics",c=>!VG3(c)]]},
+  {key:"gfx", title:"Graphics", opts:[["vg3","✨ New graphics",VG3],["classic","Classic graphics",c=>!VG3(c)]]},
   {key:"where", title:"Country", opts:COUNTRY_OPTS, collapse:10},
   {key:"state", title:"US state", opts:subOpts("USA"), showIf:()=>S.sel.where.has("USA")},
   {key:"prov", title:"Canadian province", opts:subOpts("Canada"), showIf:()=>S.sel.where.has("Canada")},
