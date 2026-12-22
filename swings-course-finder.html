@@ -85,6 +85,7 @@
   .search input:focus{border-color:var(--brand)}
   .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.5}
   .group{margin-top:14px}
+  .ghint{font-size:13px;color:var(--muted);margin:-2px 0 8px;line-height:1.4}
   .group h4{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
   .group.sub{padding-left:12px;border-left:3px solid var(--accent)}
   .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -297,12 +298,14 @@ const cCount = tally(COURSES,"c");
 const COUNTRY_OPTS = [...PINNED, ...Object.keys(cCount).filter(k=>!PINNED.includes(k)&&k!=="Fantasy").sort((a,b)=>cCount[b]-cCount[a]||a.localeCompare(b)), "Fantasy"]
   .map(k => [k, k==="Fantasy" ? "✨ Fantasy courses" : (FLAGS[k]?FLAGS[k]+" ":"")+k, c=>c.c===k]);
 const subOpts = country => Object.keys(tally(COURSES.filter(c=>c.c===country),"st")).sort().map(k=>[k,k,c=>c.st===k]);
+const VG3 = c => c.t.includes("VirtualGolf3");
 const GROUPS = [
+  {key:"gfx", title:"Graphics", hint:"New graphics play better too: cut-scenes, clearer aiming and more visual cues. Go for these unless there's a specific course you want.", opts:[["vg3","✨ New graphics",VG3],["classic","Classic graphics",c=>!VG3(c)]]},
   {key:"where", title:"Country", opts:COUNTRY_OPTS, collapse:10},
   {key:"state", title:"US state", opts:subOpts("USA"), showIf:()=>S.sel.where.has("USA")},
   {key:"prov", title:"Canadian province", opts:subOpts("Canada"), showIf:()=>S.sel.where.has("Canada")},
   {key:"diff", title:"Difficulty", opts:[["easy","Easy",c=>c.d<=2],["medium","Medium",c=>c.d===3],["tough","Tough",c=>c.d>=4]]},
-  {key:"gfx", title:"Show only", opts:[["new","🆕 Just released",c=>isNew(c)],["vg3","✨ Newest graphics",c=>c.t.includes("VirtualGolf3")]]},
+  {key:"fresh", title:"Show only", opts:[["new","🆕 Just released",c=>isNew(c)]]},
 ];
 const S = {q:"", sel:Object.fromEntries(GROUPS.map(g=>[g.key,new Set()])), sort:"az", limit:50, expanded:false};
 
@@ -313,7 +316,7 @@ function matches(c, skip){
     const s = S.sel[g.key]; if (!s.size) continue;
     if (g.key==="state" && c.c!=="USA") continue;
     if (g.key==="prov" && c.c!=="Canada") continue;
-    if (g.key==="gfx"){ if (![...s].every(k => g.opts.find(o=>o[0]===k)[2](c))) return false; continue; }
+    if (g.key==="fresh"){ if (![...s].every(k => g.opts.find(o=>o[0]===k)[2](c))) return false; continue; }
     if (!g.opts.some(([k,,fn]) => s.has(k) && fn(c))) return false;
   }
   return true;
@@ -324,7 +327,7 @@ function renderFilters(){
     const hidden = g.collapse && !S.expanded ? opts.slice(g.collapse).filter(([k])=>!S.sel[g.key].has(k)).length : 0;
     if (hidden) opts = opts.filter(([k],i)=>i<g.collapse||S.sel[g.key].has(k));
     const sub = g.key==="state"||g.key==="prov";
-    return `<div class="group${sub?" sub":""}"><h4>${g.title}</h4><div class="chips">
+    return `<div class="group${sub?" sub":""}"><h4>${g.title}</h4>${g.hint?`<p class="ghint">${g.hint}</p>`:""}<div class="chips">
       ${opts.map(([k,label,fn])=>{ const n = COURSES.filter(c=>matches(c,g.key)&&fn(c)).length;
         return `<button class="chip" data-g="${g.key}" data-k="${esc(k)}" aria-pressed="${S.sel[g.key].has(k)}">${label}<span class="n">${n}</span></button>`; }).join("")}
       ${g.collapse && (hidden || S.expanded) ? `<button class="chip more" data-expand="1">${hidden?`+ ${hidden} more`:"Show fewer"}</button>`:""}
@@ -340,13 +343,13 @@ function courseCard(c){
   const on = shortlist.includes(c.key);
   return `<div class="course">${c.i?`<img class="thumb" loading="lazy" decoding="async" src="${IMG(c)}" alt="" onerror="this.style.visibility='hidden'">`:""}<div class="info"><div class="name">${esc(c.n)}</div><div class="loc">${esc(c.l)}</div>
     <div class="meta"><span class="lvl">${LEVEL(c.d)}</span><span>· ${holes(c)}</span></div>
-    ${(isNew(c)||c.t.includes("VirtualGolf3"))?`<div class="tags">${isNew(c)?`<span class="tag jr">🆕 Just released</span>`:""}${c.t.includes("VirtualGolf3")?`<span class="tag ng">✨ Newest graphics</span>`:""}</div>`:""}</div>
+    ${(isNew(c)||c.t.includes("VirtualGolf3"))?`<div class="tags">${isNew(c)?`<span class="tag jr">🆕 Just released</span>`:""}${c.t.includes("VirtualGolf3")?`<span class="tag ng">✨ New graphics</span>`:""}</div>`:""}</div>
     <button class="add" data-key="${c.key}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} shortlist">${on?TICK:PLUS}</button></div>`;
 }
 let current = [];
 function renderList(){
   const arr = COURSES.filter(c=>matches(c)), so = S.sort;
-  arr.sort((a,b)=> so==="new" ? b.a.localeCompare(a.a) : so==="easy" ? a.d-b.d||a.n.localeCompare(b.n) : so==="hard" ? b.d-a.d||a.n.localeCompare(b.n) : a.n.localeCompare(b.n));
+  arr.sort((a,b)=> (VG3(b)-VG3(a)) || (so==="new" ? b.a.localeCompare(a.a) : so==="easy" ? a.d-b.d||a.n.localeCompare(b.n) : so==="hard" ? b.d-a.d||a.n.localeCompare(b.n) : a.n.localeCompare(b.n)));
   current = arr;
   $("count").textContent = `${arr.length} course${arr.length===1?"":"s"}`;
   $("clear").hidden = !(S.q || Object.values(S.sel).some(s=>s.size));
@@ -491,7 +494,7 @@ function renderStep(){
   } else if (s==="what"){
     h = `<h2 class="q">What do you want to do?</h2>
       <div class="opts">
-        <button class="opt" data-a="what" data-v="course" aria-pressed="${A.what==="course"}"><span class="em">⛳</span><b>Play a course</b><span>Pebble Beach, St Andrews, Whistler… over 600 to choose from.</span></button>
+        <button class="opt" data-a="what" data-v="course" aria-pressed="${A.what==="course"}"><span class="em">⛳</span><b>Play a course</b><span>St Andrews, Royal Troon, Whistler… over 600 to choose from.</span></button>
         <button class="opt" data-a="what" data-v="game" aria-pressed="${A.what==="game"}"><span class="em">🎯</span><b>Keep it fun with a game</b><span>Bullseye, Shuffle Golf, Closest to the Pin and more. Great for all levels!</span></button>
         <button class="opt" data-a="what" data-v="practice" aria-pressed="${A.what==="practice"}"><span class="em">📈</span><b>Practise and improve</b><span>Range, target practice, club distances and the numbers behind your swing.</span></button>
       </div>`;
@@ -593,7 +596,7 @@ function renderResults(){
     h += `<div class="panel"><h3>Games are great for all levels</h3><p>Mix two or three over your ${TIMES.find(t=>t[0]===A.time)[1].replace("+","")}. Each one is quick to set up, and the bay keeps score.</p></div>`;
     h += `<div class="sechead"><h3>Best for your group</h3></div><div class="list">${games.map(gameCard).join("")}</div>`;
     if (rest.length) h += `<div class="sechead"><h3>Also on the menu</h3></div><div class="list">${rest.map(gameCard).join("")}</div>`;
-    h += `<div class="panel"><h3>Want a bit of real golf too?</h3><p>Closest to the Pin works on any hole of any course, so you can try the 7th at Pebble Beach or the Postage Stamp at Royal Troon.</p><button class="link" data-switch="course">Plan a round instead</button></div>`;
+    h += `<div class="panel"><h3>Want a bit of real golf too?</h3><p>Closest to the Pin works on any hole of any course, so you can try the 16th at Cabot Cliffs or the Postage Stamp at Royal Troon.</p><button class="link" data-switch="course">Plan a round instead</button></div>`;
   } else {
     $("resTitle").textContent = "Your practice session";
     const lv = A.level==="mixed" ? "casual" : A.level;
