@@ -343,13 +343,13 @@ function courseCard(c){
   const on = shortlist.includes(c.key);
   return `<div class="course">${c.i?`<img class="thumb" loading="lazy" decoding="async" src="${IMG(c)}" alt="" onerror="this.style.visibility='hidden'">`:""}<div class="info"><div class="name">${esc(c.n)}</div><div class="loc">${esc(c.l)}</div>
     <div class="meta"><span class="lvl">${LEVEL(c.d)}</span><span>· ${holes(c)}</span></div>
-    ${(isNew(c)||c.t.includes("VirtualGolf3"))?`<div class="tags">${isNew(c)?`<span class="tag jr">🆕 Just released</span>`:""}${c.t.includes("VirtualGolf3")?`<span class="tag ng">✨ New graphics</span>`:""}</div>`:""}</div>
+    ${(isNew(c)||c.t.includes("VirtualGolf3"))?`<div class="tags">${isNew(c)?`<span class="tag jr">🆕 Just released</span>`:""}${c.t.includes("VirtualGolf3")?`<span class="tag ng">✨ Newest graphics</span>`:""}</div>`:""}</div>
     <button class="add" data-key="${c.key}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} shortlist">${on?TICK:PLUS}</button></div>`;
 }
 let current = [];
 function renderList(){
   const arr = COURSES.filter(c=>matches(c)), so = S.sort;
-  arr.sort((a,b)=> (VG3(b)-VG3(a)) || (so==="new" ? b.a.localeCompare(a.a) : so==="easy" ? a.d-b.d||a.n.localeCompare(b.n) : so==="hard" ? b.d-a.d||a.n.localeCompare(b.n) : a.n.localeCompare(b.n)));
+  arr.sort((a,b)=> so==="new" ? b.a.localeCompare(a.a) : so==="easy" ? a.d-b.d||a.n.localeCompare(b.n) : so==="hard" ? b.d-a.d||a.n.localeCompare(b.n) : a.n.localeCompare(b.n));
   current = arr;
   $("count").textContent = `${arr.length} course${arr.length===1?"":"s"}`;
   $("clear").hidden = !(S.q || Object.values(S.sel).some(s=>s.size));
